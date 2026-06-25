@@ -66,7 +66,7 @@ def main(argv):
                 passcount += 1
             else:
                 missmatch.append(linecount)
-                line = line.rstrip()[:-2] + str(hex(chksum)[2:]).upper() + "\n"
+                line = line.rstrip()[:-2] + f"{chksum:02X}\n"
             f_out.write(line)
 
     # Close files
