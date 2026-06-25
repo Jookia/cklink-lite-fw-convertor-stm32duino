@@ -1,3 +1,28 @@
+# cklink-lite-fw-convertor (STM32Duino branch)
+
+This is a quick port to the STM32Duino bootloader, so you can easily update it without JTAG.
+
+Install the STM32Duino bootloader (flash https://github.com/rogerclarkmelbourne/STM32duino-bootloader/raw/refs/heads/master/binaries/generic_boot20_pc13_fastboot.bin using JTAG or UART).
+
+Then using DFU flash the bin here:
+
+```
+dfu-util -d 1eaf:0003 -a 2 -D cklink_lite-2.36_for-STM32Duino.bin
+```
+
+To convert other firmware versions use the convert script like this:
+
+```
+./cklink-lite-fw-convertor cklink_lite.hex
+dfu-util -d 1eaf:0003 -a 2 -D cklink_lite.bin
+```
+
+You must have the Python 'intelhex' package installed for hex2bin.py!
+
+The CK-Link firmware flashes its bootloader to 0x8000000 then uploads the firmware to 0x8004000. The cklink-lite-fw-convertor flashes the firmware to 0x8004000 but splits off the interrupt vector table and flashes it to 0x8000000.
+
+For STM32Duino we have to flash a single image 0x8003000 or 0x8005000. Only the first option is viable, so we move the interrupt table to 0x8003000. We then use hex2bin.py to create a padded image containing the interrupt vector table, empty space, then the original firmware. This can be flashed by DFU.
+
 # cklink-lite-fw-convertor
 
 'cklink_lite.hex' shipped with C-Sky debug server can be programmed to STM32F103 bluepill to make your own CK-Link lite debugger. CK-Link debugger can be used with C-Sky series MCU and RISC-V series MCU / CPU from T-Head. 
