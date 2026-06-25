@@ -30,7 +30,7 @@ TMP_FILE2=$(mktemp)
 head -n $HEAD_LINES "$1" >$TMP_FILE
 
 # move the adress from 0x40XX to 0x00XX
-sed -i "s/^:1040/:1000/g" $TMP_FILE
+sed -i "s/^:1040/:1020/g" $TMP_FILE
 
 # update chksum of everyline.
 python ./intelchksum.py -i $TMP_FILE -o $TMP_FILE2
@@ -45,4 +45,10 @@ cat "$1" >> $RESULT_FILE_NAME
 rm -f $TMP_FILE
 rm -f $TMP_FILE2
 
-echo "'$1' converted and saved as '$RESULT_FILE_NAME'"
+# convert to stm32duino bin
+STM32DUINO_FILE_NAME=$(basename -s .hex $CKLINK_FILE_NAME)"_for-stm32duino.bin"
+hex2bin.py $RESULT_FILE_NAME > $STM32DUINO_FILE_NAME
+
+echo "'$1' converted and saved as '$STM32DUINO_FILE_NAME'"
+echo "Upload it like this: dfu-util -d 1eaf:0003 -a 2 -D $STM32DUINO_FILE_NAME"
+
